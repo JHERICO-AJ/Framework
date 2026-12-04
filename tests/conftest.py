@@ -396,3 +396,16 @@ def ask_oem_link(request):
             pytest.skip(f"no link given for {what}")
         return link
     return ask
+
+
+# ---- rate-limit tests (OF-591 / SEC-22): opt-in, and the account-lock case always last ----
+def pytest_collection_modifyitems(config, items):
+    """The bursts block every user behind the tester's public IP for up to 60 s, so they only run with RATE_LIMIT_TESTS=1 (like the OEM e-mail tests
+    need OEM_EMAIL_TESTS=1). The cases that lock a real account for 15 minutes (marker account_lock) are moved to the end of the run."""
+    from shared.config.settings import RATE_LIMIT_TESTS
+    if not RATE_LIMIT_TESTS:
+        skip_bursts = pytest.mark.skip(reason="rate-limit bursts are opt-in: set RATE_LIMIT_TESTS=1 (warn the team first)")
+        for item in items:
+            if item.get_closest_marker("rate_limit"):
+                item.add_marker(skip_bursts)
+    items.sort(key=lambda item: 1 if item.get_closest_marker("account_lock") else 0)
