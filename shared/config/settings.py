@@ -34,6 +34,34 @@ LOGIN_METHOD = os.environ.get("LOGIN_METHOD", "microsoft")
 
 # Default timeout (seconds) for every HTTP call made against OmniOps.
 HTTP_TIMEOUT_S = float(os.environ.get("HTTP_TIMEOUT_S", 10))
+# --- Rate limiting tests (OF-591 / SEC-22) ------------------------------------
+# The bursts are opt-in (RATE_LIMIT_TESTS=1): an exhausted limit blocks every user behind the tester's public IP for up to 60 s.
+RATE_LIMIT_TESTS = _env_bool("RATE_LIMIT_TESTS", False)
+# Quiet time before a burst against an endpoint (the ticket asks for 2 minutes without traffic to it). Fixed 1-minute window.
+RATE_LIMIT_QUIET_S = float(os.environ.get("RATE_LIMIT_QUIET_S", 120))
+RATE_LIMIT_WINDOW_S = float(os.environ.get("RATE_LIMIT_WINDOW_S", 60))     # how long a limit stays exhausted (Retry-After is always 60)
+RATE_LIMIT_BURST_WORKERS = int(os.environ.get("RATE_LIMIT_BURST_WORKERS", 10))
+# Wait 15 minutes for the account lock (SEC-20) to expire -- off by default, the run would idle for a quarter of an hour.
+RATE_LIMIT_WAIT_ACCOUNT_LOCK = _env_bool("RATE_LIMIT_WAIT_ACCOUNT_LOCK", False)
+# Azure container log of the QA app, READ-ONLY (see shared/utils/azure_log_reader.py): a person signs in to Microsoft in a browser window, nothing is stored.
+AZURE_LOG_READ = _env_bool("AZURE_LOG_READ", False)
+AZURE_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")           # the company domain or tenant id used in the sign-in
+AZURE_SCM_HOST = os.environ.get("AZURE_SCM_HOST", "")             # optional; by default worked out from BASE_URL
+# Public IP of THIS machine, only to compare it with the ip= of the log (no lookup service is called: the tester sets it by hand).
+TESTER_PUBLIC_IP = os.environ.get("TESTER_PUBLIC_IP", "")
+# API key of the inbound-email endpoint (header x-api-key) of QA, given by the developers. SECRET: .env only, never printed, logged or committed.
+INBOUND_EMAIL_API_KEY = os.environ.get("INBOUND_EMAIL_API_KEY", "")
+# Local IPv4 of two network adapters of THIS machine that reach the internet through different public IPs (e.g. Wi-Fi and the phone's hotspot over Bluetooth): `ipconfig`.
+NETWORK_A_LOCAL_IP = os.environ.get("NETWORK_A_LOCAL_IP", "")
+NETWORK_B_LOCAL_IP = os.environ.get("NETWORK_B_LOCAL_IP", "")
+# --- Source review of the backend/frontend (OF-591 / SEC-22: AC3 and the developer's tests) -- READ-ONLY on GitHub, through the GitHub CLI (`gh`) the tester is signed in with.
+BACKEND_REPO = os.environ.get("BACKEND_REPO", "")                 # "<owner>/<repository>" of the application code
+BACKEND_REF = os.environ.get("BACKEND_REF", "")                   # commit or branch to review (SEC-22: the commit of PR #813)
+# Run the developer's own test projects (clone of BACKEND_REF into DEV_TESTS_DIR, `dotnet test` and the frontend test). Opt-in: it executes the repository's code on this machine.
+DEV_TESTS = _env_bool("DEV_TESTS", False)
+DEV_TESTS_DIR = os.environ.get("DEV_TESTS_DIR", os.path.join(ROOT, "reports", "dev_tests"))
+DEV_TESTS_TIMEOUT_S = float(os.environ.get("DEV_TESTS_TIMEOUT_S", 1500))
+
 SITE_ID = "10000000-0000-0000-0000-000000000001"
 SUMMARY_PATH = f"/api/monitoring/summary/{SITE_ID}"
 ALARMS_PATH = "/api/events/alarms/filtered"

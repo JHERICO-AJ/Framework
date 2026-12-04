@@ -19,6 +19,12 @@ EMAIL_INPUT = "input[type='email'], input[name='email']"
 PASSWORD_INPUT = "input[type='password']"
 SUBMIT_BUTTON = "button[type='submit']"
 
+# Messages of the native form: the normal wrong-credentials one (a div under the password field) and the 429 warning of SEC-22.
+FIELD_ERROR = ".login-field-error"
+RATE_LIMIT_MESSAGE_TEXT = "Too many failed attempts. Please wait."
+RATE_LIMIT_MESSAGE_START = "Too many failed attempts"      # what the screen is searched for: the full sentence is then compared
+LOGIN_CARD = ".login-card"
+
 # --- OmniOps' own /login page: Microsoft SSO entry point ---
 MS_SIGNIN_BUTTON = "button:has-text('Microsoft'), a:has-text('Microsoft')"
 

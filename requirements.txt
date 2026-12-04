@@ -9,3 +9,4 @@ requests>=2.31        # HTTP for the Quotation API sessions and the OEM decision
 psycopg2-binary>=2.9   # read-only cross-layer DB checks (tests/conftest.py: db_conn)
 pymysql>=1.1           # read-only Quotation DB checks (tests/conftest.py: quotation_db_conn)
 msoffcrypto-tool
+azure-identity
