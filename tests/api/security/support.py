@@ -93,3 +93,17 @@ def drafts_of(conn, message_id):
     with conn.cursor() as cursor:
         cursor.execute('SELECT "Id", "EstadoCotizacion" FROM quotation."Quotation" WHERE "CorreoId" = %s', (message_id,))
         return cursor.fetchall()
+
+
+def missing_security_headers(response, referrer_policy=None):
+    """Security headers of OF-583 that `response` does not carry with the exact value (HSTS included, Server must be absent). Returns the findings (empty = correct)."""
+    from shared.domain import security_headers_catalog as headers
+    expected = dict(headers.SECURITY_HEADERS)
+    if referrer_policy:
+        expected["referrer-policy"] = referrer_policy
+    findings = [f"{name}: expected {value!r}, got {response.headers.get(name)!r}" for name, value in expected.items() if response.headers.get(name) != value]
+    if response.headers.get(headers.HSTS_HEADER) != headers.HSTS_VALUE:
+        findings.append(f"{headers.HSTS_HEADER}: expected {headers.HSTS_VALUE!r}, got {response.headers.get(headers.HSTS_HEADER)!r}")
+    if headers.SERVER_HEADER in response.headers:
+        findings.append(f"server header present: {response.headers[headers.SERVER_HEADER]!r}")
+    return findings

@@ -52,6 +52,8 @@ TESTER_PUBLIC_IP = os.environ.get("TESTER_PUBLIC_IP", "")
 # API key of the inbound-email endpoint (header x-api-key) of QA, given by the developers. SECRET: .env only, never printed, logged or committed.
 INBOUND_EMAIL_API_KEY = os.environ.get("INBOUND_EMAIL_API_KEY", "")
 # Local IPv4 of two network adapters of THIS machine that reach the internet through different public IPs (e.g. Wi-Fi and the phone's hotspot over Bluetooth): `ipconfig`.
+# Backend started on this machine in Development (OF-583 cases 2286/2287); empty = those cases are skipped
+LOCAL_BACKEND_URL = os.environ.get("LOCAL_BACKEND_URL", "")
 NETWORK_A_LOCAL_IP = os.environ.get("NETWORK_A_LOCAL_IP", "")
 NETWORK_B_LOCAL_IP = os.environ.get("NETWORK_B_LOCAL_IP", "")
 # --- Source review of the backend/frontend (OF-591 / SEC-22: AC3 and the developer's tests) -- READ-ONLY on GitHub, through the GitHub CLI (`gh`) the tester is signed in with.

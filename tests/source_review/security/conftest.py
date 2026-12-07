@@ -5,6 +5,7 @@ import pytest
 from framework_api.services.developer_tests_service import DeveloperTestsService
 from framework_api.services.github_source_service import GitHubSourceService
 from shared.config.settings import DEV_TESTS
+from shared.domain import security_headers_catalog as headers
 
 
 @pytest.fixture(scope="session")
@@ -37,6 +38,15 @@ def backend_run(developer_tests, developer_source):
     if needed is not None and needed not in developer_tests.dotnet_sdk_major_versions():
         pytest.skip(f"the backend tests target .NET {needed} and the installed SDKs are {developer_tests.dotnet_sdk_major_versions()}: install the .NET {needed} SDK")
     return developer_tests.run_backend_tests(developer_source)
+
+
+@pytest.fixture(scope="session")
+def security_headers_run(developer_tests, developer_source):
+    """(exit code, output) of the security headers and pipeline tests (OF-583 / SEC-15); skips when the SDK the test projects target is not installed."""
+    needed = developer_tests.target_framework_major(developer_source)
+    if needed is not None and needed not in developer_tests.dotnet_sdk_major_versions():
+        pytest.skip(f"the backend tests target .NET {needed} and the installed SDKs are {developer_tests.dotnet_sdk_major_versions()}: install the .NET {needed} SDK")
+    return developer_tests.run_backend_tests(developer_source, filter_expression=headers.HEADERS_TESTS_FILTER, log_name="backend_security_headers_tests")
 
 
 @pytest.fixture(scope="session")

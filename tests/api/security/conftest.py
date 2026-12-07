@@ -22,6 +22,17 @@ def rate_limit_probe(require_omniops):
 
 
 @pytest.fixture(scope="session")
+def static_asset_path(rate_limit_probe):
+    """Path of a script under /assets/ linked by the home page (OF-583 cases of static files)."""
+    import re
+    from shared.domain import security_headers_catalog as headers
+    found = re.search(headers.ASSET_PATH_PATTERN, rate_limit_probe.send(headers.HOME).body_text)
+    if not found:
+        pytest.skip("the home page links no script under /assets/")
+    return found.group(0)
+
+
+@pytest.fixture(scope="session")
 def quiet_window():
     return QuietWindow()
 
