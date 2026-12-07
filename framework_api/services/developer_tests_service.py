@@ -95,10 +95,11 @@ class DeveloperTestsService:
             handle.write(f"$ {' '.join(command)}\n(exit code {done.returncode})\n\n{output}")
         return done.returncode, output
 
-    def run_backend_tests(self, repository_root, name_filter="RateLimitingTests"):
+    def run_backend_tests(self, repository_root, name_filter="RateLimitingTests", filter_expression=None, log_name="backend_rate_limiting_tests"):
+        """`dotnet test` of the Integration.Tests project. `name_filter` is a class/method name part; `filter_expression` replaces it with a complete dotnet --filter expression."""
         project = os.path.join("back_omniOps", "tests", "Integration.Tests", "Integration.Tests.csproj")
-        return self.run(["dotnet", "test", project, "--filter", f"FullyQualifiedName~{name_filter}", "--logger", "console;verbosity=detailed"],
-                        repository_root, "backend_rate_limiting_tests")
+        expression = filter_expression or f"FullyQualifiedName~{name_filter}"
+        return self.run(["dotnet", "test", project, "--filter", expression, "--logger", "console;verbosity=detailed"], repository_root, log_name)
 
     def run_frontend_tests(self, repository_root, test_file):
         """Installs the dependencies (once; no install scripts of the dependencies are executed) and runs the project's own `npm test` on one test file."""
